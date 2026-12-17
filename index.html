@@ -404,4 +404,100 @@ function changeQty(d) {
 function addFromDetail(id) { addToCart(id, window.detailQty); showView('checkout'); }
 
 function addToCart(id, qty = 1) {
-  const item = cart.find(i
+  const item = cart.find(i => i.id === id);
+  if (item) item.qty += qty; else cart.push({ id, qty });
+  save(); updateBottomBar();
+  alert('به سبد اضافه شد ✅');
+}
+
+function updateBottomBar() {
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  document.getElementById('cartCount').innerText = count.toLocaleString('fa-IR');
+  const total = cart.reduce((s, i) => {
+    const p = products.find(x => x.id === i.id);
+    return s + (p ? p.price * i.qty : 0);
+  }, 0);
+  document.getElementById('barTotal').innerText = 'جمع سبد: ' + fmt(total);
+}
+
+function renderCheckout() {
+  if (!cart.length) {
+    document.getElementById('cartItems').innerHTML = '<p style="color:#888; font-size:12px">سبد خالی است.</p>';
+    document.getElementById('cartSummary').innerHTML = '';
+    return;
+  }
+  let total = 0;
+  document.getElementById('cartItems').innerHTML = cart.map(i => {
+    const p = products.find(x => x.id === i.id);
+    if (!p) return '';
+    total += p.price * i.qty;
+    return `<div class="cart-item">
+      <div>${p.icon} <b>${p.name}</b> (${i.qty.toLocaleString('fa-IR')})</div>
+      <div>${fmt(p.price * i.qty)} <button class="red-btn" onclick="removeCart(${i.id})">حذف</button></div>
+    </div>`;
+  }).join('');
+  const off = Math.round(total * discountPercent / 100);
+  document.getElementById('cartSummary').innerHTML = `
+    <div>جمع: ${fmt(total)}</div>
+    <div style="color:#6b21a8">تخفیف (${discountPercent}٪): ${fmt(off)}</div>
+    <div style="font-weight:bold;">قابل پرداخت: ${fmt(total - off)}</div>`;
+}
+function removeCart(id) { cart = cart.filter(i => i.id !== id); save(); updateBottomBar(); renderCheckout(); }
+
+function applyCoupon() {
+  const code = document.getElementById('couponInput').value.trim().toUpperCase();
+  discountPercent = code === 'HOSH10' ? 10 : 0;
+  alert(discountPercent ? 'کد ۱۰٪ اعمال شد 🎉' : 'کد نامعتبر!');
+  renderCheckout();
+}
+
+function submitOrder() {
+  if (!cart.length) return alert('سبد خالی است!');
+  const name = sanitize(document.getElementById('orderName').value.trim());
+  const phone = sanitize(document.getElementById('orderPhone').value.trim());
+  const address = sanitize(document.getElementById('orderAddress').value.trim());
+  if (!name || !phone || !address) return alert('لطفاً همه فیلدها را پر کنید.');
+  const total = cart.reduce((s, i) => {
+    const p = products.find(x => x.id === i.id);
+    return s + (p ? p.price * i.qty : 0);
+  }, 0);
+  const payable = total - Math.round(total * discountPercent / 100);
+  orders.unshift({ id: Date.now(), customer: name, phone, address, items: cart.length, total: payable, date: new Date().toLocaleDateString('fa-IR') });
+  save();
+  alert(`پرداخت موفق ✅\nمبلغ: ${fmt(payable)}`);
+  cart = []; discountPercent = 0; save();
+  updateBottomBar(); showView('shop');
+}
+
+function renderAdmin() {
+  document.getElementById('statProducts').innerText = products.length.toLocaleString('fa-IR');
+  document.getElementById('statOrders').innerText = orders.length.toLocaleString('fa-IR');
+  document.getElementById('statSales').innerText = fmt(orders.reduce((s, o) => s + o.total, 0));
+  document.getElementById('adminProducts').innerHTML = products.map(p =>
+    `<div class="cart-item"><span>${p.icon} ${p.name}</span><button class="red-btn" onclick="deleteProduct(${p.id})">حذف</button></div>`
+  ).join('');
+  document.getElementById('adminOrders').innerHTML = orders.length ? orders.map(o =>
+    `<div class="order-row"><b>${o.customer}</b> (${o.phone})<br>${o.address}<br>مبلغ: <b>${fmt(o.total)}</b></div>`
+  ).join('') : '<p style="color:#888; font-size:12px">سفارشی ثبت نشده.</p>';
+}
+function addNewProduct() {
+  const name = sanitize(document.getElementById('newName').value.trim());
+  const cat = sanitize(document.getElementById('newCat').value.trim()) || 'عمومی';
+  const price = Number(document.getElementById('newPrice').value);
+  const old = Number(document.getElementById('newOld').value) || price;
+  const icon = sanitize(document.getElementById('newIcon').value.trim()) || '📦';
+  if (!name || !price) return alert('نام و قیمت را وارد کنید.');
+  products.push({ id: Date.now(), name, cat, price, old, icon, rating: 4.5 });
+  save();
+  ['newName','newCat','newPrice','newOld','newIcon'].forEach(id => document.getElementById(id).value = '');
+  alert('محصول اضافه شد ✅');
+  renderAdmin(); renderCategories();
+}
+function deleteProduct(id) { products = products.filter(p => p.id !== id); save(); renderAdmin(); renderCategories(); }
+
+renderCategories();
+renderProducts();
+updateBottomBar();
+</script>
+</body>
+</html>
