@@ -4,7 +4,983 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>فروشگاه بزرگ Shop-App | دیجی‌استایل</title>
+  <style><!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>هوشمند | فروشگاه آنلاین Hoshmand</title>
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
+    body { background: #f7f3ff; color: #2d1b4e; padding-bottom: 70px; }
+    button { cursor: pointer; font-family: inherit; }
+
+    /* رنگ اصلی بنفش */
+    :root {
+      --purple: #6b21a8;
+      --purple-light: #9333ea;
+      --purple-dark: #4c1d95;
+      --purple-bg: #f3e8ff;
+    }
+
+    /* هدر */
+    header {
+      background: #fff; padding: 10px 12px; display: flex; align-items: center;
+      gap: 8px; box-shadow: 0 2px 10px rgba(107, 33, 168, 0.12);
+      position: sticky; top: 0; z-index: 50; border-bottom: 2px solid #e9d5ff;
+    }
+    .logo {
+      color: #6b21a8; font-weight: bold; font-size: 17px;
+      white-space: nowrap; cursor: pointer; letter-spacing: 0.5px;
+    }
+    .logo span { color: #9333ea; font-size: 13px; }
+    .search-box {
+      flex: 1; background: #f3e8ff; border-radius: 8px;
+      padding: 8px 10px; border: 1px solid #d8b4fe; outline: none; font-size: 13px; color: #2d1b4e;
+    }
+    .top-btn {
+      background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe;
+      padding: 8px 10px; border-radius: 8px; font-size: 12px; white-space: nowrap; font-weight: bold;
+    }
+    .cart-btn {
+      background: #6b21a8; color: #fff; border: none;
+      padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: bold;
+    }
+    .cart-count {
+      background: #fff; color: #6b21a8; border-radius: 50%;
+      padding: 1px 6px; font-size: 11px; font-weight: bold; margin-right: 3px;
+    }
+
+    .container { padding: 12px; max-width: 1000px; margin: auto; }
+
+    /* بنر بنفش */
+    .banner {
+      border-radius: 14px; padding: 22px 15px; text-align: center;
+      background: linear-gradient(135deg, #4c1d95, #9333ea, #c084fc);
+      color: #fff; margin-bottom: 12px; box-shadow: 0 4px 15px rgba(107,33,168,0.25);
+    }
+    .banner h2 { font-size: 18px; margin-bottom: 6px; }
+    .banner p { font-size: 12px; opacity: 0.95; }
+
+    /* دسته‌بندی */
+    .categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 8px; }
+    .cat-item {
+      background: #fff; padding: 8px 14px; border-radius: 20px;
+      font-size: 12px; white-space: nowrap; border: 1px solid #d8b4fe; color: #4c1d95;
+    }
+    .cat-item.active {
+      background: #6b21a8; color: #fff; border-color: #6b21a8;
+      box-shadow: 0 2px 8px rgba(107,33,168,0.3);
+    }
+
+    /* گرید محصولات */
+    .section-title { font-size: 15px; font-weight: bold; margin: 10px 0; color: #4c1d95; }
+    .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
+    .card {
+      background: #fff; border-radius: 12px; padding: 10px; text-align: center;
+      box-shadow: 0 2px 8px rgba(107,33,168,0.08); position: relative;
+      display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; border: 1px solid #f3e8ff;
+    }
+    .badge {
+      position: absolute; top: 8px; right: 8px; background: #9333ea;
+      color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 6px;
+    }
+    .img-box { font-size: 42px; background: #f3e8ff; border-radius: 10px; padding: 12px 0; margin-bottom: 8px; }
+    .card h3 { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #2d1b4e; }
+    .old-price { color: #a78bfa; text-decoration: line-through; font-size: 11px; }
+    .price { color: #6b21a8; font-weight: bold; font-size: 14px; margin: 3px 0 8px; }
+    .add-btn {
+      background: #6b21a8; color: #fff; border: none; padding: 7px;
+      border-radius: 8px; width: 100%; font-size: 12px; font-weight: bold;
+    }
+    .add-btn:hover { background: #4c1d95; }
+
+    /* جزئیات محصول */
+    .detail-box { background: #fff; border-radius: 12px; padding: 15px; box-shadow: 0 2px 8px rgba(107,33,168,0.1); }
+    .detail-top { display: flex; gap: 15px; flex-wrap: wrap; }
+    .detail-img { font-size: 80px; background: #f3e8ff; border-radius: 12px; padding: 25px 35px; text-align: center; }
+    .detail-info { flex: 1; min-width: 200px; }
+    .detail-info h2 { font-size: 17px; margin-bottom: 8px; color: #4c1d95; }
+    .stars { color: #f5a623; font-size: 13px; margin-bottom: 8px; }
+    .specs { margin: 12px 0; font-size: 13px; line-height: 1.8; color: #555; background: #faf5ff; padding: 10px; border-radius: 8px; border: 1px solid #e9d5ff; }
+    .qty-row { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
+    .qty-btn { background: #ede9fe; color: #6b21a8; border: none; width: 30px; height: 30px; border-radius: 6px; font-size: 16px; font-weight: bold; }
+    .back-btn { background: #ede9fe; color: #6b21a8; border: none; padding: 7px 12px; border-radius: 8px; margin-bottom: 10px; font-size: 12px; font-weight: bold; }
+
+    /* سبد خرید و پرداخت */
+    .box { background: #fff; border-radius: 12px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(107,33,168,0.08); border: 1px solid #f3e8ff; }
+    .box h3 { font-size: 15px; margin-bottom: 10px; border-bottom: 1px solid #e9d5ff; padding-bottom: 8px; color: #4c1d95; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f3e8ff; font-size: 13px; }
+    .input-field {
+      width: 100%; padding: 10px; border: 1px solid #d8b4fe; border-radius: 8px;
+      margin-bottom: 8px; font-size: 13px; outline: none; background: #faf5ff;
+    }
+    .input-field:focus { border-color: #9333ea; }
+    .primary-btn {
+      background: #6b21a8; color: #fff; border: none; padding: 11px;
+      border-radius: 8px; width: 100%; font-size: 14px; font-weight: bold;
+    }
+    .primary-btn:hover { background: #4c1d95; }
+    .red-btn { background: #9333ea; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; }
+    .coupon-row { display: flex; gap: 6px; margin: 8px 0; }
+
+    /* نوار پایین */
+    .bottom-bar {
+      position: fixed; bottom: 0; right: 0; left: 0; background: #fff;
+      box-shadow: 0 -2px 10px rgba(107,33,168,0.15); padding: 10px 15px;
+      display: flex; justify-content: space-between; align-items: center; z-index: 40;
+      font-size: 13px; border-top: 2px solid #e9d5ff; color: #4c1d95;
+    }
+
+    /* پنل مدیریت */
+    .admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-card { background: #fff; border-radius: 10px; padding: 10px; text-align: center; font-size: 12px; border: 1px solid #e9d5ff; }
+    .stat-card b { display: block; font-size: 16px; color: #6b21a8; margin-top: 4px; }
+    .order-row { background: #faf5ff; padding: 8px; border-radius: 8px; margin-bottom: 6px; font-size: 12px; border: 1px solid #f3e8ff; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- هدر -->
+  <header>
+    <div class="logo" onclick="showView('shop')">🟣 هوشمند <span>Hoshmand</span></div>
+    <input class="search-box" id="search" placeholder="جستجو در محصولات..." oninput="renderProducts()">
+    <button class="top-btn" onclick="showView('admin')">مدیریت</button>
+    <button class="cart-btn" onclick="showView('checkout')">
+      سبد <span class="cart-count" id="cartCount">۰</span>
+    </button>
+  </header>
+
+  <div class="container">
+
+    <!-- صفحه فروشگاه -->
+    <div id="view-shop">
+      <div class="banner">
+        <h2>🛒 فروشگاه هوشمند Hoshmand</h2>
+        <p>مواد غذایی، شوینده و بهداشتی با کیفیت عالی و قیمت مناسب!</p>
+      </div>
+
+      <div class="categories" id="categories"></div>
+      <div class="section-title">محصولات پرطرفدار</div>
+      <div class="products" id="products"></div>
+    </div>
+
+    <!-- جزئیات محصول -->
+    <div id="view-detail" class="hidden">
+      <button class="back-btn" onclick="showView('shop')">⬅ بازگشت به فروشگاه</button>
+      <div class="detail-box" id="detailContent"></div>
+    </div>
+
+    <!-- سبد خرید -->
+    <div id="view-checkout" class="hidden">
+      <button class="back-btn" onclick="showView('shop')">⬅ ادامه خرید</button>
+      <div class="box">
+        <h3>🛒 سبد خرید شما</h3>
+        <div id="cartItems"></div>
+        <div class="coupon-row">
+          <input class="input-field" id="couponInput" placeholder="کد تخفیف (مثلاً HOSH10)" style="margin:0">
+          <button class="red-btn" onclick="applyCoupon()">اعمال</button>
+        </div>
+        <div id="cartSummary" style="font-size:13px; line-height:2;"></div>
+      </div>
+
+      <div class="box">
+        <h3>📍 اطلاعات ارسال و پرداخت</h3>
+        <input class="input-field" id="orderName" placeholder="نام و نام خانوادگی">
+        <input class="input-field" id="orderPhone" placeholder="شماره موبایل">
+        <input class="input-field" id="orderAddress" placeholder="آدرس کامل پستی">
+        <button class="primary-btn" onclick="submitOrder()">💳 پرداخت و ثبت نهایی سفارش</button>
+      </div>
+    </div>
+
+    <!-- پنل مدیریت -->
+    <div id="view-admin" class="hidden">
+      <button class="back-btn" onclick="showView('shop')">⬅ بازگشت به فروشگاه</button>
+      <div class="admin-stats">
+        <div class="stat-card">تعداد کالا <b id="statProducts">۰</b></div>
+        <div class="stat-card">سفارش‌ها <b id="statOrders">۰</b></div>
+        <div class="stat-card">فروش کل <b id="statSales">۰</b></div>
+      </div>
+
+      <div class="box">
+        <h3>➕ افزودن محصول جدید</h3>
+        <input class="input-field" id="newName" placeholder="نام محصول">
+        <input class="input-field" id="newCat" placeholder="دسته‌بندی (غذایی، شوینده، بهداشتی، نوشیدنی)">
+        <input class="input-field" id="newPrice" placeholder="قیمت (تومان)" type="number">
+        <input class="input-field" id="newOld" placeholder="قیمت قبل از تخفیف (تومان)" type="number">
+        <input class="input-field" id="newIcon" placeholder="ایموجی محصول (مثلاً 🍚)">
+        <button class="primary-btn" onclick="addNewProduct()">ذخیره محصول</button>
+      </div>
+
+      <div class="box">
+        <h3>📦 لیست محصولات (برای حذف کلیک کنید)</h3>
+        <div id="adminProducts"></div>
+      </div>
+
+      <div class="box">
+        <h3>🧾 سفارش‌های ثبت‌شده</h3>
+        <div id="adminOrders"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bottom-bar" id="bottomBar">
+    <div id="barTotal">جمع سبد: ۰ تومان</div>
+    <button class="red-btn" onclick="showView('checkout')">مشاهده سبد و پرداخت</button>
+  </div>
+
+  <script>
+    const defaultProducts = [
+      // غذایی
+      { id: 1, name: 'برنج ایرانی درجه یک ۵ کیلو', cat: 'غذایی', price: 850000, old: 950000, icon: '🍚', rating: 4.9 },
+      { id: 2, name: 'روغن زیتون فرابکر ۱ لیتر', cat: 'غذایی', price: 320000, old: 380000, icon: '🫒', rating: 4.7 },
+      { id: 3, name: 'چای سیاه ممتاز ۵۰۰ گرم', cat: 'غذایی', price: 180000, old: 220000, icon: '🍵', rating: 4.6 },
+      { id: 4, name: 'ماکارونی ۷۰۰ گرم', cat: 'غذایی', price: 35000, old: 42000, icon: '🍝', rating: 4.4 },
+      { id: 5, name: 'عسل طبیعی کوهی ۱ کیلو', cat: 'غذایی', price: 650000, old: 750000, icon: '🍯', rating: 4.8 },
+
+      // شوینده
+      { id: 6, name: 'مایع لباسشویی ۳ لیتری', cat: 'شوینده', price: 240000, old: 290000, icon: '🧴', rating: 4.5 },
+      { id: 7, name: 'مایع ظرفشویی ۲ لیتری', cat: 'شوینده', price: 120000, old: 150000, icon: '🧼', rating: 4.6 },
+      { id: 8, name: 'پودر لباسشویی ۵ کیلو', cat: 'شوینده', price: 280000, old: 320000, icon: '🫧', rating: 4.4 },
+      { id: 9, name: 'سفیدکننده و لکه‌بر ۱ لیتر', cat: 'شوینده', price: 65000, old: 80000, icon: '🧽', rating: 4.3 },
+
+      // بهداشتی
+      { id: 10, name: 'شامپو تقویت‌کننده ۴۰۰ میل', cat: 'بهداشتی', price: 190000, old: 230000, icon: '🧴', rating: 4.7 },
+      { id: 11, name: 'صابون آنتی‌باکتریال', cat: 'بهداشتی', price: 45000, old: 55000, icon: '🧼', rating: 4.5 },
+      { id: 12, name: 'خمیردندان ضد پوسیدگی', cat: 'بهداشتی', price: 85000, old: 100000, icon: '🪥', rating: 4.6 },
+
+      // نوشیدنی
+      { id: 13, name: 'آب معدنی ۱.۵ لیتری', cat: 'نوشیدنی', price: 12000, old: 15000, icon: '💧', rating: 4.8 },
+      { id: 14, name: 'نوشابه خانواده', cat: 'نوشیدنی', price: 35000, old: 45000, icon: '🥤', rating: 4.4 },
+      { id: 15, name: 'آبمیوه طبیعی پرتقال ۱ لیتر', cat: 'نوشیدنی', price: 95000, old: 110000, icon: '🍊', rating: 4.7 }
+    ];
+
+    let products = JSON.parse(localStorage.getItem('hoshmand_products')) || defaultProducts;
+    let cart = JSON.parse(localStorage.getItem('hoshmand_cart')) || [];
+    let orders = JSON.parse(localStorage.getItem('hoshmand_orders')) || [];
+    let currentCat = 'همه';
+    let discountPercent = 0;
+
+    function save() {
+      localStorage.setItem('hoshmand_products', JSON.stringify(products));
+      localStorage.setItem('hoshmand_cart', JSON.stringify(cart));
+      localStorage.setItem('hoshmand_orders', JSON.stringify(orders));
+    }
+
+    function fmt(n) { return Number(n).toLocaleString('fa-IR') + ' تومان'; }
+
+    function showView(v) {
+      ['shop', 'detail', 'checkout', 'admin'].forEach(x => {
+        document.getElementById('view-' + x).classList.add('hidden');
+      });
+      document.getElementById('view-' + v).classList.remove('hidden');
+      document.getElementById('bottomBar').style.display = (v === 'shop') ? 'flex' : 'none';
+      if (v === 'shop') renderProducts();
+      if (v === 'checkout') renderCheckout();
+      if (v === 'admin') renderAdmin();
+    }
+
+    function renderCategories() {
+      const cats = ['همه', ...new Set(products.map(p => p.cat))];
+      document.getElementById('categories').innerHTML = cats.map(c => `
+        <div class="cat-item ${c === currentCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</div>
+      `).join('');
+    }
+    function setCat(c) { currentCat = c; renderCategories(); renderProducts(); }
+
+    function renderProducts() {
+      const q = document.getElementById('search').value.trim();
+      const list = products.filter(p =>
+        (currentCat === 'همه' || p.cat === currentCat) && p.name.includes(q)
+      );
+      document.getElementById('products').innerHTML = list.length ? list.map(p => {
+        const off = p.old > p.price ? Math.round((1 - p.price / p.old) * 100) : 0;
+        return `
+          <div class="card" onclick="openDetail(${p.id})">
+            ${off ? `<span class="badge">${off}٪ تخفیف</span>` : ''}
+            <div class="img-box">${p.icon}</div>
+            <h3>${p.name}</h3>
+            ${p.old > p.price ? `<div class="old-price">${fmt(p.old)}</div>` : ''}
+            <div class="price">${fmt(p.price)}</div>
+            <button class="add-btn" onclick="event.stopPropagation(); addToCart(${p.id}, 1)">افزودن به سبد</button>
+          </div>
+        `;
+      }).join('') : '<p style="text-align:center; grid-column:1/-1; color:#888">محصولی یافت نشد</p>';
+      updateBottomBar();
+    }
+
+    function openDetail(id) {
+      const p = products.find(x => x.id === id);
+      const off = p.old > p.price ? Math.round((1 - p.price / p.old) * 100) : 0;
+      document.getElementById('detailContent').innerHTML = `
+        <div class="detail-top">
+          <div class="detail-img">${p.icon}</div>
+          <div class="detail-info">
+            <h2>${p.name}</h2>
+            <div class="stars">⭐⭐⭐⭐⭐ امتیاز ${p.rating || 4.5} از ۵</div>
+            <div>دسته‌بندی: <b style="color:#6b21a8">${p.cat}</b></div>
+            ${off ? `<div style="color:#9333ea; font-size:12px; margin-top:5px; font-weight:bold;">${off}٪ تخفیف ویژه هوشمند</div>` : ''}
+            ${p.old > p.price ? `<div class="old-price">${fmt(p.old)}</div>` : ''}
+            <div class="price" style="font-size:18px;">${fmt(p.price)}</div>
+            <div class="qty-row">
+              <span>تعداد:</span>
+              <button class="qty-btn" onclick="changeQty(-1)">−</button>
+              <span id="detailQty">۱</span>
+              <button class="qty-btn" onclick="changeQty(1)">+</button>
+            </div>
+            <button class="primary-btn" onclick="addFromDetail(${p.id})">🛒 افزودن به سبد خرید</button>
+          </div>
+        </div>
+        <div class="specs">
+          <b>ویژگی‌های محصول:</b><br>
+          ✔️ کیفیت تضمین‌شده هوشمند<br>
+          ✔️ ارسال سریع به سراسر کشور<br>
+          ✔️ تاریخ انقضای معتبر و تازه<br>
+          ✔️ امکان پرداخت آنلاین یا در محل
+        </div>
+      `;
+      window.detailQty = 1;
+      document.getElementById('detailQty').innerText = (1).toLocaleString('fa-IR');
+      showView('detail');
+    }
+
+    function changeQty(d) {
+      window.detailQty = Math.max(1, window.detailQty + d);
+      document.getElementById('detailQty').innerText = window.detailQty.toLocaleString('fa-IR');
+    }
+
+    function addFromDetail(id) {
+      addToCart(id, window.detailQty);
+      showView('checkout');
+    }
+
+    function addToCart(id, qty = 1) {
+      const item = cart.find(i => i.id === id);
+      if (item) item.qty += qty;
+      else cart.push({ id, qty });
+      save();
+      updateBottomBar();
+      alert('به سبد خرید اضافه شد ✅');
+    }
+
+    function updateBottomBar() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('cartCount').innerText = count.toLocaleString('fa-IR');
+      const total = cart.reduce((s, i) => {
+        const p = products.find(x => x.id === i.id);
+        return s + (p ? p.price * i.qty : 0);
+      }, 0);
+      document.getElementById('barTotal').innerText = 'جمع سبد: ' + fmt(total);
+    }
+
+    function renderCheckout() {
+      if (!cart.length) {
+        document.getElementById('cartItems').innerHTML = '<p style="color:#888; font-size:13px">سبد خرید خالی است.</p>';
+        document.getElementById('cartSummary').innerHTML = '';
+        return;
+      }
+      let total = 0;
+      document.getElementById('cartItems').innerHTML = cart.map(i => {
+        const p = products.find(x => x.id === i.id);
+        if (!p) return '';
+        total += p.price * i.qty;
+        return `
+          <div class="cart-item">
+            <div>${p.icon} <b>${p.name}</b> (${i.qty.toLocaleString('fa-IR')} عدد)</div>
+            <div>${fmt(p.price * i.qty)} <button class="red-btn" onclick="removeCart(${i.id})">حذف</button></div>
+          </div>
+        `;
+      }).join('');
+
+      const offAmount = Math.round(total * discountPercent / 100);
+      const payable = total - offAmount;
+      document.getElementById('cartSummary').innerHTML = `
+        <div>جمع کالاها: ${fmt(total)}</div>
+        <div style="color:#6b21a8">تخفیف (${discountPercent}٪): ${fmt(offAmount)}</div>
+        <div style="font-weight:bold; font-size:15px; color:#4c1d95;">مبلغ قابل پرداخت: ${fmt(payable)}</div>
+      `;
+    }
+
+    function removeCart(id) {
+      cart = cart.filter(i => i.id !== id);
+      save(); updateBottomBar(); renderCheckout();
+    }
+
+    function applyCoupon() {
+      const code = document.getElementById('couponInput').value.trim().toUpperCase();
+      if (code === 'HOSH10') { discountPercent = 10; alert('کد تخفیف ۱۰٪ هوشمند اعمال شد 🎉'); }
+      else { discountPercent = 0; alert('کد تخفیف نامعتبر است!'); }
+      renderCheckout();
+    }
+
+    function submitOrder() {
+      if (!cart.length) return alert('سبد خرید خالی است!');
+      const name = document.getElementById('orderName').value.trim();
+      const phone = document.getElementById('orderPhone').value.trim();
+      const address = document.getElementById('orderAddress').value.trim();
+      if (!name || !phone || !address) return alert('لطفاً نام، شماره تماس و آدرس را کامل وارد کنید.');
+
+      const total = cart.reduce((s, i) => {
+        const p = products.find(x => x.id === i.id);
+        return s + (p ? p.price * i.qty : 0);
+      }, 0);
+      const payable = total - Math.round(total * discountPercent / 100);
+
+      orders.unshift({
+        id: Date.now(),
+        customer: name,
+        phone,
+        address,
+        items: cart.length,
+        total: payable,
+        date: new Date().toLocaleDateString('fa-IR')
+      });
+      save();
+
+      alert(`پرداخت با موفقیت انجام شد ✅\nفروشگاه هوشمند\nمبلغ: ${fmt(payable)}\nکد رهگیری: ${Math.floor(Math.random()*900000+100000)}`);
+      cart = []; discountPercent = 0; save();
+      updateBottomBar();
+      showView('shop');
+    }
+
+    function renderAdmin() {
+      document.getElementById('statProducts').innerText = products.length.toLocaleString('fa-IR');
+      document.getElementById('statOrders').innerText = orders.length.toLocaleString('fa-IR');
+      const sales = orders.reduce((s, o) => s + o.total, 0);
+      document.getElementById('statSales').innerText = fmt(sales);
+
+      document.getElementById('adminProducts').innerHTML = products.map(p => `
+        <div class="cart-item">
+          <span>${p.icon} ${p.name} — ${fmt(p.price)}</span>
+          <button class="red-btn" onclick="deleteProduct(${p.id})">حذف</button>
+        </div>
+      `).join('');
+
+      document.getElementById('adminOrders').innerHTML = orders.length ? orders.map(o => `
+        <div class="order-row">
+          <b>${o.customer}</b> (${o.phone}) — ${o.date}<br>
+          ${o.address}<br>
+          مبلغ: <b style="color:#6b21a8">${fmt(o.total)}</b>
+        </div>
+      `).join('') : '<p style="color:#888; font-size:13px">هنوز سفارشی ثبت نشده است.</p>';
+    }
+
+    function addNewProduct() {
+      const name = document.getElementById('newName').value.trim();
+      const cat = document.getElementById('newCat').value.trim() || 'عمومی';
+      const price = Number(document.getElementById('newPrice').value);
+      const old = Number(document.getElementById('newOld').value) || price;
+      const icon = document.getElementById('newIcon').value.trim() || '📦';
+      if (!name || !price) return alert('نام و قیمت محصول را وارد کنید.');
+      products.push({ id: Date.now(), name, cat, price, old, icon, rating: 4.5 });
+      save();
+      ['newName','newCat','newPrice','newOld','newIcon'].forEach(id => document.getElementById(id).value = '');
+      alert('محصول جدید اضافه شد ✅');
+      renderAdmin(); renderCategories();
+    }
+
+    function deleteProduct(id) {
+      products = products.filter(p => p.id !== id);
+      save(); renderAdmin(); renderCategories();
+    }
+
+    renderCategories();
+    renderProducts();
+    updateBottomBar();
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>هوشمند | فروشگاه آنلاین Hoshmand</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
+    body { background: #f7f3ff; color: #2d1b4e; padding-bottom: 70px; }
+    button { cursor: pointer; font-family: inherit; }
+
+    /* رنگ اصلی بنفش */
+    :root {
+      --purple: #6b21a8;
+      --purple-light: #9333ea;
+      --purple-dark: #4c1d95;
+      --purple-bg: #f3e8ff;
+    }
+
+    /* هدر */
+    header {
+      background: #fff; padding: 10px 12px; display: flex; align-items: center;
+      gap: 8px; box-shadow: 0 2px 10px rgba(107, 33, 168, 0.12);
+      position: sticky; top: 0; z-index: 50; border-bottom: 2px solid #e9d5ff;
+    }
+    .logo {
+      color: #6b21a8; font-weight: bold; font-size: 17px;
+      white-space: nowrap; cursor: pointer; letter-spacing: 0.5px;
+    }
+    .logo span { color: #9333ea; font-size: 13px; }
+    .search-box {
+      flex: 1; background: #f3e8ff; border-radius: 8px;
+      padding: 8px 10px; border: 1px solid #d8b4fe; outline: none; font-size: 13px; color: #2d1b4e;
+    }
+    .top-btn {
+      background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe;
+      padding: 8px 10px; border-radius: 8px; font-size: 12px; white-space: nowrap; font-weight: bold;
+    }
+    .cart-btn {
+      background: #6b21a8; color: #fff; border: none;
+      padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: bold;
+    }
+    .cart-count {
+      background: #fff; color: #6b21a8; border-radius: 50%;
+      padding: 1px 6px; font-size: 11px; font-weight: bold; margin-right: 3px;
+    }
+
+    .container { padding: 12px; max-width: 1000px; margin: auto; }
+
+    /* بنر بنفش */
+    .banner {
+      border-radius: 14px; padding: 22px 15px; text-align: center;
+      background: linear-gradient(135deg, #4c1d95, #9333ea, #c084fc);
+      color: #fff; margin-bottom: 12px; box-shadow: 0 4px 15px rgba(107,33,168,0.25);
+    }
+    .banner h2 { font-size: 18px; margin-bottom: 6px; }
+    .banner p { font-size: 12px; opacity: 0.95; }
+
+    /* دسته‌بندی */
+    .categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 8px; }
+    .cat-item {
+      background: #fff; padding: 8px 14px; border-radius: 20px;
+      font-size: 12px; white-space: nowrap; border: 1px solid #d8b4fe; color: #4c1d95;
+    }
+    .cat-item.active {
+      background: #6b21a8; color: #fff; border-color: #6b21a8;
+      box-shadow: 0 2px 8px rgba(107,33,168,0.3);
+    }
+
+    /* گرید محصولات */
+    .section-title { font-size: 15px; font-weight: bold; margin: 10px 0; color: #4c1d95; }
+    .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
+    .card {
+      background: #fff; border-radius: 12px; padding: 10px; text-align: center;
+      box-shadow: 0 2px 8px rgba(107,33,168,0.08); position: relative;
+      display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; border: 1px solid #f3e8ff;
+    }
+    .badge {
+      position: absolute; top: 8px; right: 8px; background: #9333ea;
+      color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 6px;
+    }
+    .img-box { font-size: 42px; background: #f3e8ff; border-radius: 10px; padding: 12px 0; margin-bottom: 8px; }
+    .card h3 { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #2d1b4e; }
+    .old-price { color: #a78bfa; text-decoration: line-through; font-size: 11px; }
+    .price { color: #6b21a8; font-weight: bold; font-size: 14px; margin: 3px 0 8px; }
+    .add-btn {
+      background: #6b21a8; color: #fff; border: none; padding: 7px;
+      border-radius: 8px; width: 100%; font-size: 12px; font-weight: bold;
+    }
+    .add-btn:hover { background: #4c1d95; }
+
+    /* جزئیات محصول */
+    .detail-box { background: #fff; border-radius: 12px; padding: 15px; box-shadow: 0 2px 8px rgba(107,33,168,0.1); }
+    .detail-top { display: flex; gap: 15px; flex-wrap: wrap; }
+    .detail-img { font-size: 80px; background: #f3e8ff; border-radius: 12px; padding: 25px 35px; text-align: center; }
+    .detail-info { flex: 1; min-width: 200px; }
+    .detail-info h2 { font-size: 17px; margin-bottom: 8px; color: #4c1d95; }
+    .stars { color: #f5a623; font-size: 13px; margin-bottom: 8px; }
+    .specs { margin: 12px 0; font-size: 13px; line-height: 1.8; color: #555; background: #faf5ff; padding: 10px; border-radius: 8px; border: 1px solid #e9d5ff; }
+    .qty-row { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
+    .qty-btn { background: #ede9fe; color: #6b21a8; border: none; width: 30px; height: 30px; border-radius: 6px; font-size: 16px; font-weight: bold; }
+    .back-btn { background: #ede9fe; color: #6b21a8; border: none; padding: 7px 12px; border-radius: 8px; margin-bottom: 10px; font-size: 12px; font-weight: bold; }
+
+    /* سبد خرید و پرداخت */
+    .box { background: #fff; border-radius: 12px; padding: 15px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(107,33,168,0.08); border: 1px solid #f3e8ff; }
+    .box h3 { font-size: 15px; margin-bottom: 10px; border-bottom: 1px solid #e9d5ff; padding-bottom: 8px; color: #4c1d95; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f3e8ff; font-size: 13px; }
+    .input-field {
+      width: 100%; padding: 10px; border: 1px solid #d8b4fe; border-radius: 8px;
+      margin-bottom: 8px; font-size: 13px; outline: none; background: #faf5ff;
+    }
+    .input-field:focus { border-color: #9333ea; }
+    .primary-btn {
+      background: #6b21a8; color: #fff; border: none; padding: 11px;
+      border-radius: 8px; width: 100%; font-size: 14px; font-weight: bold;
+    }
+    .primary-btn:hover { background: #4c1d95; }
+    .red-btn { background: #9333ea; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; }
+    .coupon-row { display: flex; gap: 6px; margin: 8px 0; }
+
+    /* نوار پایین */
+    .bottom-bar {
+      position: fixed; bottom: 0; right: 0; left: 0; background: #fff;
+      box-shadow: 0 -2px 10px rgba(107,33,168,0.15); padding: 10px 15px;
+      display: flex; justify-content: space-between; align-items: center; z-index: 40;
+      font-size: 13px; border-top: 2px solid #e9d5ff; color: #4c1d95;
+    }
+
+    /* پنل مدیریت */
+    .admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-card { background: #fff; border-radius: 10px; padding: 10px; text-align: center; font-size: 12px; border: 1px solid #e9d5ff; }
+    .stat-card b { display: block; font-size: 16px; color: #6b21a8; margin-top: 4px; }
+    .order-row { background: #faf5ff; padding: 8px; border-radius: 8px; margin-bottom: 6px; font-size: 12px; border: 1px solid #f3e8ff; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- هدر -->
+  <header>
+    <div class="logo" onclick="showView('shop')">🟣 هوشمند <span>Hoshmand</span></div>
+    <input class="search-box" id="search" placeholder="جستجو در محصولات..." oninput="renderProducts()">
+    <button class="top-btn" onclick="showView('admin')">مدیریت</button>
+    <button class="cart-btn" onclick="showView('checkout')">
+      سبد <span class="cart-count" id="cartCount">۰</span>
+    </button>
+  </header>
+
+  <div class="container">
+
+    <!-- صفحه فروشگاه -->
+    <div id="view-shop">
+      <div class="banner">
+        <h2>🛒 فروشگاه هوشمند Hoshmand</h2>
+        <p>مواد غذایی، شوینده و بهداشتی با کیفیت عالی و قیمت مناسب!</p>
+      </div>
+
+      <div class="categories" id="categories"></div>
+      <div class="section-title">محصولات پرطرفدار</div>
+      <div class="products" id="products"></div>
+    </div>
+
+    <!-- جزئیات محصول -->
+    <div id="view-detail" class="hidden">
+      <button class="back-btn" onclick="showView('shop')">⬅ بازگشت به فروشگاه</button>
+      <div class="detail-box" id="detailContent"></div>
+    </div>
+
+    <!-- سبد خرید -->
+    <div id="view-checkout" class="hidden">
+      <button class="back-btn" onclick="showView('shop')">⬅ ادامه خرید</button>
+      <div class="box">
+        <h3>🛒 سبد خرید شما</h3>
+        <div id="cartItems"></div>
+        <div class="coupon-row">
+          <input class="input-field" id="couponInput" placeholder="کد تخفیف (مثلاً HOSH10)" style="margin:0">
+          <button class="red-btn" onclick="applyCoupon()">اعمال</button>
+        </div>
+        <div id="cartSummary" style="font-size:13px; line-height:2;"></div>
+      </div>
+
+      <div class="box">
+        <h3>📍 اطلاعات ارسال و پرداخت</h3>
+        <input class="input-field" id="orderName" placeholder="نام و نام خانوادگی">
+        <input class="input-field" id="orderPhone" placeholder="شماره موبایل">
+        <input class="input-field" id="orderAddress" placeholder="آدرس کامل پستی">
+        <button class="primary-btn" onclick="submitOrder()">💳 پرداخت و ثبت نهایی سفارش</button>
+      </div>
+    </div>
+
+    <!-- پنل مدیریت -->
+    <div id="view-admin" class="hidden">
+      <button class="back-btn" onclick="showView('shop')">⬅ بازگشت به فروشگاه</button>
+      <div class="admin-stats">
+        <div class="stat-card">تعداد کالا <b id="statProducts">۰</b></div>
+        <div class="stat-card">سفارش‌ها <b id="statOrders">۰</b></div>
+        <div class="stat-card">فروش کل <b id="statSales">۰</b></div>
+      </div>
+
+      <div class="box">
+        <h3>➕ افزودن محصول جدید</h3>
+        <input class="input-field" id="newName" placeholder="نام محصول">
+        <input class="input-field" id="newCat" placeholder="دسته‌بندی (غذایی، شوینده، بهداشتی، نوشیدنی)">
+        <input class="input-field" id="newPrice" placeholder="قیمت (تومان)" type="number">
+        <input class="input-field" id="newOld" placeholder="قیمت قبل از تخفیف (تومان)" type="number">
+        <input class="input-field" id="newIcon" placeholder="ایموجی محصول (مثلاً 🍚)">
+        <button class="primary-btn" onclick="addNewProduct()">ذخیره محصول</button>
+      </div>
+
+      <div class="box">
+        <h3>📦 لیست محصولات (برای حذف کلیک کنید)</h3>
+        <div id="adminProducts"></div>
+      </div>
+
+      <div class="box">
+        <h3>🧾 سفارش‌های ثبت‌شده</h3>
+        <div id="adminOrders"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bottom-bar" id="bottomBar">
+    <div id="barTotal">جمع سبد: ۰ تومان</div>
+    <button class="red-btn" onclick="showView('checkout')">مشاهده سبد و پرداخت</button>
+  </div>
+
+  <script>
+    const defaultProducts = [
+      // غذایی
+      { id: 1, name: 'برنج ایرانی درجه یک ۵ کیلو', cat: 'غذایی', price: 850000, old: 950000, icon: '🍚', rating: 4.9 },
+      { id: 2, name: 'روغن زیتون فرابکر ۱ لیتر', cat: 'غذایی', price: 320000, old: 380000, icon: '🫒', rating: 4.7 },
+      { id: 3, name: 'چای سیاه ممتاز ۵۰۰ گرم', cat: 'غذایی', price: 180000, old: 220000, icon: '🍵', rating: 4.6 },
+      { id: 4, name: 'ماکارونی ۷۰۰ گرم', cat: 'غذایی', price: 35000, old: 42000, icon: '🍝', rating: 4.4 },
+      { id: 5, name: 'عسل طبیعی کوهی ۱ کیلو', cat: 'غذایی', price: 650000, old: 750000, icon: '🍯', rating: 4.8 },
+
+      // شوینده
+      { id: 6, name: 'مایع لباسشویی ۳ لیتری', cat: 'شوینده', price: 240000, old: 290000, icon: '🧴', rating: 4.5 },
+      { id: 7, name: 'مایع ظرفشویی ۲ لیتری', cat: 'شوینده', price: 120000, old: 150000, icon: '🧼', rating: 4.6 },
+      { id: 8, name: 'پودر لباسشویی ۵ کیلو', cat: 'شوینده', price: 280000, old: 320000, icon: '🫧', rating: 4.4 },
+      { id: 9, name: 'سفیدکننده و لکه‌بر ۱ لیتر', cat: 'شوینده', price: 65000, old: 80000, icon: '🧽', rating: 4.3 },
+
+      // بهداشتی
+      { id: 10, name: 'شامپو تقویت‌کننده ۴۰۰ میل', cat: 'بهداشتی', price: 190000, old: 230000, icon: '🧴', rating: 4.7 },
+      { id: 11, name: 'صابون آنتی‌باکتریال', cat: 'بهداشتی', price: 45000, old: 55000, icon: '🧼', rating: 4.5 },
+      { id: 12, name: 'خمیردندان ضد پوسیدگی', cat: 'بهداشتی', price: 85000, old: 100000, icon: '🪥', rating: 4.6 },
+
+      // نوشیدنی
+      { id: 13, name: 'آب معدنی ۱.۵ لیتری', cat: 'نوشیدنی', price: 12000, old: 15000, icon: '💧', rating: 4.8 },
+      { id: 14, name: 'نوشابه خانواده', cat: 'نوشیدنی', price: 35000, old: 45000, icon: '🥤', rating: 4.4 },
+      { id: 15, name: 'آبمیوه طبیعی پرتقال ۱ لیتر', cat: 'نوشیدنی', price: 95000, old: 110000, icon: '🍊', rating: 4.7 }
+    ];
+
+    let products = JSON.parse(localStorage.getItem('hoshmand_products')) || defaultProducts;
+    let cart = JSON.parse(localStorage.getItem('hoshmand_cart')) || [];
+    let orders = JSON.parse(localStorage.getItem('hoshmand_orders')) || [];
+    let currentCat = 'همه';
+    let discountPercent = 0;
+
+    function save() {
+      localStorage.setItem('hoshmand_products', JSON.stringify(products));
+      localStorage.setItem('hoshmand_cart', JSON.stringify(cart));
+      localStorage.setItem('hoshmand_orders', JSON.stringify(orders));
+    }
+
+    function fmt(n) { return Number(n).toLocaleString('fa-IR') + ' تومان'; }
+
+    function showView(v) {
+      ['shop', 'detail', 'checkout', 'admin'].forEach(x => {
+        document.getElementById('view-' + x).classList.add('hidden');
+      });
+      document.getElementById('view-' + v).classList.remove('hidden');
+      document.getElementById('bottomBar').style.display = (v === 'shop') ? 'flex' : 'none';
+      if (v === 'shop') renderProducts();
+      if (v === 'checkout') renderCheckout();
+      if (v === 'admin') renderAdmin();
+    }
+
+    function renderCategories() {
+      const cats = ['همه', ...new Set(products.map(p => p.cat))];
+      document.getElementById('categories').innerHTML = cats.map(c => `
+        <div class="cat-item ${c === currentCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</div>
+      `).join('');
+    }
+    function setCat(c) { currentCat = c; renderCategories(); renderProducts(); }
+
+    function renderProducts() {
+      const q = document.getElementById('search').value.trim();
+      const list = products.filter(p =>
+        (currentCat === 'همه' || p.cat === currentCat) && p.name.includes(q)
+      );
+      document.getElementById('products').innerHTML = list.length ? list.map(p => {
+        const off = p.old > p.price ? Math.round((1 - p.price / p.old) * 100) : 0;
+        return `
+          <div class="card" onclick="openDetail(${p.id})">
+            ${off ? `<span class="badge">${off}٪ تخفیف</span>` : ''}
+            <div class="img-box">${p.icon}</div>
+            <h3>${p.name}</h3>
+            ${p.old > p.price ? `<div class="old-price">${fmt(p.old)}</div>` : ''}
+            <div class="price">${fmt(p.price)}</div>
+            <button class="add-btn" onclick="event.stopPropagation(); addToCart(${p.id}, 1)">افزودن به سبد</button>
+          </div>
+        `;
+      }).join('') : '<p style="text-align:center; grid-column:1/-1; color:#888">محصولی یافت نشد</p>';
+      updateBottomBar();
+    }
+
+    function openDetail(id) {
+      const p = products.find(x => x.id === id);
+      const off = p.old > p.price ? Math.round((1 - p.price / p.old) * 100) : 0;
+      document.getElementById('detailContent').innerHTML = `
+        <div class="detail-top">
+          <div class="detail-img">${p.icon}</div>
+          <div class="detail-info">
+            <h2>${p.name}</h2>
+            <div class="stars">⭐⭐⭐⭐⭐ امتیاز ${p.rating || 4.5} از ۵</div>
+            <div>دسته‌بندی: <b style="color:#6b21a8">${p.cat}</b></div>
+            ${off ? `<div style="color:#9333ea; font-size:12px; margin-top:5px; font-weight:bold;">${off}٪ تخفیف ویژه هوشمند</div>` : ''}
+            ${p.old > p.price ? `<div class="old-price">${fmt(p.old)}</div>` : ''}
+            <div class="price" style="font-size:18px;">${fmt(p.price)}</div>
+            <div class="qty-row">
+              <span>تعداد:</span>
+              <button class="qty-btn" onclick="changeQty(-1)">−</button>
+              <span id="detailQty">۱</span>
+              <button class="qty-btn" onclick="changeQty(1)">+</button>
+            </div>
+            <button class="primary-btn" onclick="addFromDetail(${p.id})">🛒 افزودن به سبد خرید</button>
+          </div>
+        </div>
+        <div class="specs">
+          <b>ویژگی‌های محصول:</b><br>
+          ✔️ کیفیت تضمین‌شده هوشمند<br>
+          ✔️ ارسال سریع به سراسر کشور<br>
+          ✔️ تاریخ انقضای معتبر و تازه<br>
+          ✔️ امکان پرداخت آنلاین یا در محل
+        </div>
+      `;
+      window.detailQty = 1;
+      document.getElementById('detailQty').innerText = (1).toLocaleString('fa-IR');
+      showView('detail');
+    }
+
+    function changeQty(d) {
+      window.detailQty = Math.max(1, window.detailQty + d);
+      document.getElementById('detailQty').innerText = window.detailQty.toLocaleString('fa-IR');
+    }
+
+    function addFromDetail(id) {
+      addToCart(id, window.detailQty);
+      showView('checkout');
+    }
+
+    function addToCart(id, qty = 1) {
+      const item = cart.find(i => i.id === id);
+      if (item) item.qty += qty;
+      else cart.push({ id, qty });
+      save();
+      updateBottomBar();
+      alert('به سبد خرید اضافه شد ✅');
+    }
+
+    function updateBottomBar() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('cartCount').innerText = count.toLocaleString('fa-IR');
+      const total = cart.reduce((s, i) => {
+        const p = products.find(x => x.id === i.id);
+        return s + (p ? p.price * i.qty : 0);
+      }, 0);
+      document.getElementById('barTotal').innerText = 'جمع سبد: ' + fmt(total);
+    }
+
+    function renderCheckout() {
+      if (!cart.length) {
+        document.getElementById('cartItems').innerHTML = '<p style="color:#888; font-size:13px">سبد خرید خالی است.</p>';
+        document.getElementById('cartSummary').innerHTML = '';
+        return;
+      }
+      let total = 0;
+      document.getElementById('cartItems').innerHTML = cart.map(i => {
+        const p = products.find(x => x.id === i.id);
+        if (!p) return '';
+        total += p.price * i.qty;
+        return `
+          <div class="cart-item">
+            <div>${p.icon} <b>${p.name}</b> (${i.qty.toLocaleString('fa-IR')} عدد)</div>
+            <div>${fmt(p.price * i.qty)} <button class="red-btn" onclick="removeCart(${i.id})">حذف</button></div>
+          </div>
+        `;
+      }).join('');
+
+      const offAmount = Math.round(total * discountPercent / 100);
+      const payable = total - offAmount;
+      document.getElementById('cartSummary').innerHTML = `
+        <div>جمع کالاها: ${fmt(total)}</div>
+        <div style="color:#6b21a8">تخفیف (${discountPercent}٪): ${fmt(offAmount)}</div>
+        <div style="font-weight:bold; font-size:15px; color:#4c1d95;">مبلغ قابل پرداخت: ${fmt(payable)}</div>
+      `;
+    }
+
+    function removeCart(id) {
+      cart = cart.filter(i => i.id !== id);
+      save(); updateBottomBar(); renderCheckout();
+    }
+
+    function applyCoupon() {
+      const code = document.getElementById('couponInput').value.trim().toUpperCase();
+      if (code === 'HOSH10') { discountPercent = 10; alert('کد تخفیف ۱۰٪ هوشمند اعمال شد 🎉'); }
+      else { discountPercent = 0; alert('کد تخفیف نامعتبر است!'); }
+      renderCheckout();
+    }
+
+    function submitOrder() {
+      if (!cart.length) return alert('سبد خرید خالی است!');
+      const name = document.getElementById('orderName').value.trim();
+      const phone = document.getElementById('orderPhone').value.trim();
+      const address = document.getElementById('orderAddress').value.trim();
+      if (!name || !phone || !address) return alert('لطفاً نام، شماره تماس و آدرس را کامل وارد کنید.');
+
+      const total = cart.reduce((s, i) => {
+        const p = products.find(x => x.id === i.id);
+        return s + (p ? p.price * i.qty : 0);
+      }, 0);
+      const payable = total - Math.round(total * discountPercent / 100);
+
+      orders.unshift({
+        id: Date.now(),
+        customer: name,
+        phone,
+        address,
+        items: cart.length,
+        total: payable,
+        date: new Date().toLocaleDateString('fa-IR')
+      });
+      save();
+
+      alert(`پرداخت با موفقیت انجام شد ✅\nفروشگاه هوشمند\nمبلغ: ${fmt(payable)}\nکد رهگیری: ${Math.floor(Math.random()*900000+100000)}`);
+      cart = []; discountPercent = 0; save();
+      updateBottomBar();
+      showView('shop');
+    }
+
+    function renderAdmin() {
+      document.getElementById('statProducts').innerText = products.length.toLocaleString('fa-IR');
+      document.getElementById('statOrders').innerText = orders.length.toLocaleString('fa-IR');
+      const sales = orders.reduce((s, o) => s + o.total, 0);
+      document.getElementById('statSales').innerText = fmt(sales);
+
+      document.getElementById('adminProducts').innerHTML = products.map(p => `
+        <div class="cart-item">
+          <span>${p.icon} ${p.name} — ${fmt(p.price)}</span>
+          <button class="red-btn" onclick="deleteProduct(${p.id})">حذف</button>
+        </div>
+      `).join('');
+
+      document.getElementById('adminOrders').innerHTML = orders.length ? orders.map(o => `
+        <div class="order-row">
+          <b>${o.customer}</b> (${o.phone}) — ${o.date}<br>
+          ${o.address}<br>
+          مبلغ: <b style="color:#6b21a8">${fmt(o.total)}</b>
+        </div>
+      `).join('') : '<p style="color:#888; font-size:13px">هنوز سفارشی ثبت نشده است.</p>';
+    }
+
+    function addNewProduct() {
+      const name = document.getElementById('newName').value.trim();
+      const cat = document.getElementById('newCat').value.trim() || 'عمومی';
+      const price = Number(document.getElementById('newPrice').value);
+      const old = Number(document.getElementById('newOld').value) || price;
+      const icon = document.getElementById('newIcon').value.trim() || '📦';
+      if (!name || !price) return alert('نام و قیمت محصول را وارد کنید.');
+      products.push({ id: Date.now(), name, cat, price, old, icon, rating: 4.5 });
+      save();
+      ['newName','newCat','newPrice','newOld','newIcon'].forEach(id => document.getElementById(id).value = '');
+      alert('محصول جدید اضافه شد ✅');
+      renderAdmin(); renderCategories();
+    }
+
+    function deleteProduct(id) {
+      products = products.filter(p => p.id !== id);
+      save(); renderAdmin(); renderCategories();
+    }
+
+    renderCategories();
+    renderProducts();
+    updateBottomBar();
+  </script>
+</body>
+</html>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, sans-serif; }
     body { background: #f5f5f5; color: #333; padding-bottom: 70px; }
     button { cursor: pointer; font-family: inherit; }
